@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ps4-mcp"
+version = "0.1.0"
+description = "Headless PS4 Remote Play MCP server"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyremoteplay==0.7.6",
+    "mcp==2.3.0",
+    "av==19.0.1",
+    "pillow==13.0.0",
+    "pyee==11.1.1",
+    "async-timeout==5.0.1",
+]
+
+[project.scripts]
+ps4-mcp = "ps4_mcp:main"
+
+[tool.setuptools]
+py-modules = ["ps4_mcp", "ps4_headless", "ps4d"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+ignore = ["BLE001", "EXE001", "S110"]

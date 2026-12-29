@@ -1,0 +1,6 @@
+pyremoteplay==0.7.6
+mcp==2.3.0
+av==19.0.1
+pillow==13.0.0
+pyee==11.1.1
+async-timeout==5.0.1
