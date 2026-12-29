@@ -1,6 +1,6 @@
 # ps4-mcp
 
-Headless PS4 Remote Play **MCP (Model Context Protocol)** server. Runs without a window or macOS UI automation.
+Headless PS4 Remote Play **MCP (Model Context Protocol)** server for **macOS, Linux, and Windows**. Runs without a window or OS UI automation.
 
 ## Features
 
@@ -30,20 +30,25 @@ Paste this into Claude or any coding agent:
 ```text
 Yo install this mcp and config it properly: https://github.com/SirHumza/ps4-mcp
 
-1. Clone https://github.com/SirHumza/ps4-mcp into a local folder (e.g. ~/ps4-mcp) and create a Python venv with `.venv/bin/pip install -e .` (note: `pyee<12` is required, already pinned in pyproject.toml).
+1. Clone https://github.com/SirHumza/ps4-mcp into a local folder (e.g. `~/ps4-mcp` on macOS/Linux or `%USERPROFILE%\ps4-mcp` on Windows), create a Python venv, and install with `pip install -e .` (`.venv/bin/pip` on macOS/Linux, `.venv\Scripts\pip.exe` on Windows; `pyee<12` is required and pinned in `pyproject.toml`).
 2. Register the MCP server in my active MCP client config (Claude Desktop / Claude Code / opencode / Cursor / etc.) using stdio transport:
-   - command: `<path-to-repo>/.venv/bin/python`
+   - command: `<path-to-repo>/.venv/bin/python` (macOS/Linux) or `<path-to-repo>\.venv\Scripts\python.exe` (Windows)
    - args: `["<path-to-repo>/ps4_mcp.py"]`
    - env (optional): `PS4_HOST` (defaults to `192.168.1.13`) and `PS4_USER` (defaults to first registered profile).
-3. Verify the installation by running `.venv/bin/python -m unittest -v test_ps4_mcp` and checking that `ps4_mcp.py --help` works.
-4. Remind me if I haven't paired my PS4 yet to run `.venv/bin/pyremoteplay <PS4_IP> --register` once.
+3. Verify the installation by running `python -m unittest -v test_ps4_mcp` in the venv and checking that `ps4_mcp.py --help` works.
+4. Remind me if I haven't paired my PS4 yet to run `pyremoteplay <PS4_IP> --register` from the venv once.
 ```
 
 ### Manual Installation
 
 ```sh
+# macOS / Linux
 python3 -m venv .venv
 .venv/bin/pip install -e .
+
+# Windows (PowerShell)
+py -m venv .venv
+.venv\Scripts\pip.exe install -e .
 ```
 
 > **Note:** `pyee<12` is required (pinned in `pyproject.toml` and `requirements.txt`); newer releases break `pyremoteplay` imports.
