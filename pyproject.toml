@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ps4-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Headless PS4 Remote Play MCP server"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -21,7 +21,7 @@ dependencies = [
 ps4-mcp = "ps4_mcp:main"
 
 [tool.setuptools]
-py-modules = ["ps4_mcp", "ps4_headless", "ps4d"]
+py-modules = ["ps4_mcp"]
 
 [tool.ruff]
 line-length = 100

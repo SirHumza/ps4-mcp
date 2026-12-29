@@ -187,6 +187,18 @@ class Ps4ClientTests(unittest.TestCase):
                 "ps4_stick",
             },
         )
+        by_name = {tool.name: tool for tool in tools}
+        self.assertTrue(by_name["ps4_status"].annotations.read_only_hint)
+        self.assertTrue(by_name["ps4_screenshot"].annotations.read_only_hint)
+
+    def test_mcp_resources_and_prompts_registered(self):
+        resources = asyncio.run(ps4_mcp.server.list_resources())
+        uris = {str(res.uri) for res in resources}
+        self.assertEqual(uris, {"ps4://status", "ps4://profiles"})
+
+        prompts = asyncio.run(ps4_mcp.server.list_prompts())
+        prompt_names = {p.name for p in prompts}
+        self.assertEqual(prompt_names, {"ps4_navigate"})
 
 
 if __name__ == "__main__":

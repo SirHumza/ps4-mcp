@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import io
+import json
 import os
 import socket as _socket
 import time
@@ -12,6 +14,7 @@ import pyremoteplay.device as _rp_device
 import pyremoteplay.session as _rp_session
 from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
 from pyremoteplay.controller import Controller
 from pyremoteplay.device import RPDevice
 from pyremoteplay.receiver import QueueReceiver
@@ -321,36 +324,50 @@ async def _tool(call):
 
 
 @server.tool(
-    description="Check whether the PS4 is reachable and show Remote Play status."
+    description="Check whether the PS4 is reachable and show Remote Play status.",
+    annotations=ToolAnnotations(readOnlyHint=True, idempotentHint=True),
 )
 async def ps4_status() -> dict:
     return await _tool(client.status())
 
 
 @server.tool(
-    description="List saved PSN profiles and profiles registered with this PS4."
+    description="List saved PSN profiles and profiles registered with this PS4.",
+    annotations=ToolAnnotations(readOnlyHint=True, idempotentHint=True),
 )
 async def ps4_profiles() -> dict:
     return await _tool(client.profiles())
 
 
-@server.tool(description="Connect to the PS4 and start a headless Remote Play session.")
+@server.tool(
+    description="Connect to the PS4 and start a headless Remote Play session.",
+    annotations=ToolAnnotations(readOnlyHint=False, idempotentHint=True),
+)
 async def ps4_connect() -> dict:
     return await _tool(client.connect())
 
 
-@server.tool(description="Disconnect the current Remote Play session.")
+@server.tool(
+    description="Disconnect the current Remote Play session.",
+    annotations=ToolAnnotations(readOnlyHint=False, idempotentHint=True),
+)
 async def ps4_disconnect() -> dict:
     await _tool(client.disconnect())
     return {"connected": False}
 
 
-@server.tool(description="Return the latest PS4 video frame as a PNG image.")
+@server.tool(
+    description="Return the latest PS4 video frame as a PNG image.",
+    annotations=ToolAnnotations(readOnlyHint=True, idempotentHint=False),
+)
 async def ps4_screenshot(timeout: float = 5.0) -> Image:
     return Image(data=await _tool(client.screenshot(timeout)), format="png")
 
 
-@server.tool(description="Press, release, or tap a PS4 button.")
+@server.tool(
+    description="Press, release, or tap a PS4 button.",
+    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False),
+)
 async def ps4_press(button: str, action: str = "tap", delay: float = 0.1) -> dict:
     return await _tool(client.press(button, action, delay))
 
@@ -359,7 +376,8 @@ async def ps4_press(button: str, action: str = "tap", delay: float = 0.1) -> dic
     description=(
         "Move a PS4 analog stick for a short duration, then return it to center. "
         "Coordinates range from -1.0 to 1.0."
-    )
+    ),
+    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False),
 )
 async def ps4_stick(
     side: str = "left",
@@ -370,8 +388,51 @@ async def ps4_stick(
     return await _tool(client.stick(side, x, y, duration))
 
 
+@server.resource(
+    "ps4://status",
+    name="ps4_status_resource",
+    description="Current PS4 reachability and Remote Play session status.",
+    mime_type="application/json",
+)
+async def ps4_status_resource() -> str:
+    return json.dumps(await _tool(client.status()), indent=2)
+
+
+@server.resource(
+    "ps4://profiles",
+    name="ps4_profiles_resource",
+    description="Saved PSN profiles and profiles registered with the PS4.",
+    mime_type="application/json",
+)
+async def ps4_profiles_resource() -> str:
+    return json.dumps(await _tool(client.profiles()), indent=2)
+
+
+@server.prompt(
+    name="ps4_navigate",
+    description="Step-by-step workflow for inspecting and navigating the PS4 over MCP.",
+)
+def ps4_navigate(goal: str = "inspect the current screen") -> str:
+    return (
+        f"Goal: {goal}\n"
+        "1. Call `ps4_status` to verify the console is reachable.\n"
+        "2. Call `ps4_connect` to start a headless Remote Play session.\n"
+        "3. Call `ps4_screenshot` to see the current screen.\n"
+        "4. Use `ps4_press` or `ps4_stick` to navigate, then `ps4_screenshot` to verify.\n"
+        "5. Call `ps4_disconnect` when finished."
+    )
+
+
 def main() -> None:
-    server.run(transport="stdio")
+    parser = argparse.ArgumentParser(description="Headless PS4 Remote Play MCP server")
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "streamable-http", "sse"),
+        default="stdio",
+        help="MCP transport to run (default: stdio)",
+    )
+    args = parser.parse_args()
+    server.run(transport=args.transport)
 
 
 if __name__ == "__main__":

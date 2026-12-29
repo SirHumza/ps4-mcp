@@ -45,7 +45,14 @@ Registration is saved in `~/.pyremoteplay/.profile.json`.
 
 ```sh
 .venv/bin/python ps4_mcp.py
+# Or over HTTP/SSE:
+.venv/bin/python ps4_mcp.py --transport streamable-http
 ```
+
+## Resources & Prompts
+
+- **Resources**: `ps4://status`, `ps4://profiles`
+- **Prompt**: `ps4_navigate` (guided Remote Play inspection/navigation workflow)
 
 The server uses stdio. Add it to `opencode.jsonc`:
 
