@@ -23,6 +23,24 @@ Valid buttons: `UP`, `DOWN`, `LEFT`, `RIGHT`, `L1`, `R1`, `L2`, `R2`, `CROSS`, `
 
 ## Installation
 
+### Install with an AI Agent
+
+Paste this into Claude or any coding agent:
+
+```text
+Yo install this mcp and config it properly: https://github.com/SirHumza/ps4-mcp
+
+1. Clone https://github.com/SirHumza/ps4-mcp into a local folder (e.g. ~/ps4-mcp) and create a Python venv with `.venv/bin/pip install -e .` (note: `pyee<12` is required, already pinned in pyproject.toml).
+2. Register the MCP server in my active MCP client config (Claude Desktop / Claude Code / opencode / Cursor / etc.) using stdio transport:
+   - command: `<path-to-repo>/.venv/bin/python`
+   - args: `["<path-to-repo>/ps4_mcp.py"]`
+   - env (optional): `PS4_HOST` (defaults to `192.168.1.13`) and `PS4_USER` (defaults to first registered profile).
+3. Verify the installation by running `.venv/bin/python -m unittest -v test_ps4_mcp` and checking that `ps4_mcp.py --help` works.
+4. Remind me if I haven't paired my PS4 yet to run `.venv/bin/pyremoteplay <PS4_IP> --register` once.
+```
+
+### Manual Installation
+
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -e .
